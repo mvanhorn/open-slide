@@ -26,6 +26,14 @@ const Two: Page = () => (
   <div style={fill}>
     <h1 style={{ fontSize: 96, margin: 0 }}>Alpha page two</h1>
     <p style={{ fontSize: 40 }}>Middle content</p>
+    <svg width="100" height="20" aria-hidden="true">
+      <defs>
+        <marker id="alpha-arrow" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto">
+          <path d="M0 0 L6 3 L0 6 Z" fill="white" />
+        </marker>
+      </defs>
+      <path d="M0 10 H90" stroke="white" markerEnd="url(#alpha-arrow)" />
+    </svg>
   </div>
 );
 

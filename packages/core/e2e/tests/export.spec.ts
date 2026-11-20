@@ -52,3 +52,29 @@ test.describe('pptx export', () => {
     expect(Object.keys(parts).filter((n) => /^ppt\/media\/image\d+\.png$/.test(n))).toHaveLength(3);
   });
 });
+
+test('PDF export resolves SVG markers inside the printed deck', async ({ page }) => {
+  await openSlide(page, 'alpha');
+  const viewerMarker = await page.locator('#alpha-arrow').first().elementHandle();
+  const printed = page.evaluate(() => {
+    return new Promise<{ duplicates: boolean; resolvesInside: boolean }>((resolve) => {
+      window.print = () => {
+        const root = document.getElementById('os-print-root');
+        const reference = root?.querySelector('path[marker-end]')?.getAttribute('marker-end');
+        const id = reference?.match(/^url\(#(.+)\)$/)?.[1];
+        resolve({
+          duplicates: document.querySelectorAll('#alpha-arrow').length > 1,
+          resolvesInside: !!id && root?.contains(document.getElementById(id)) === true,
+        });
+        window.dispatchEvent(new Event('afterprint'));
+      };
+    });
+  });
+  await page.getByRole('button', { name: 'Download' }).click();
+  await page.getByRole('menuitem', { name: 'Export as PDF', exact: true }).click();
+  expect(await printed).toEqual({ duplicates: true, resolvesInside: true });
+  await expect(page.locator('#os-print-root')).toHaveCount(0);
+  expect(
+    await viewerMarker.evaluate((marker) => document.getElementById(marker.id) === marker),
+  ).toBe(true);
+});

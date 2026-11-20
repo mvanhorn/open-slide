@@ -118,7 +118,7 @@ export async function exportSlideAsPdf(
   const root = document.createElement('div');
   root.id = PRINT_ROOT_ID;
   root.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(root);
+  document.body.prepend(root);
 
   onProgress?.({ phase: 'processing', current: 0, total, percent: 0 });
 
